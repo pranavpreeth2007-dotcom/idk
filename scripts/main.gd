@@ -2,23 +2,22 @@ extends Node3D
 
 @export var player_scene: PackedScene = preload("res://scenes/player/Player.tscn")
 @export var enemy_scene: PackedScene = preload("res://scenes/enemy/Enemy.tscn")
-@export var hud_scene: PackedScene = preload("res://scenes/ui/HUD.tscn")
-@export var initial_objective := "Reach the checkpoint and defeat the enemy."
+@export var initial_objective := "Reach the checkpoint and defeat the enemies."
 
 @onready var player_spawn: Marker3D = %PlayerSpawn
-@onready var enemy_spawn: Marker3D = %EnemySpawn
-@onready var checkpoint_area: Area3D = %CheckpointArea
+@onready var enemy_spawns: Node3D = %EnemySpawns
 @onready var entities: Node3D = %Entities
-@onready var checkpoint_marker: Node3D = %CheckpointMarker
+@onready var pause_menu = %PauseMenu
+@onready var death_screen = %DeathScreen
 
 
 func _ready() -> void:
+	GameManager.register_pause_menu(pause_menu)
+	GameManager.register_death_screen(death_screen)
 	_spawn_player()
-	_spawn_enemy()
-	_attach_hud()
-	GameManager.set_checkpoint(checkpoint_marker.global_transform.origin)
+	_spawn_enemies()
+	GameManager.set_checkpoint(player_spawn.global_transform.origin)
 	GameManager.notify_objective(initial_objective)
-	checkpoint_area.body_entered.connect(_on_checkpoint_body_entered)
 
 
 func _spawn_player() -> void:
@@ -28,26 +27,16 @@ func _spawn_player() -> void:
 	GameManager.set_player(player)
 
 
-func _spawn_enemy() -> void:
-	var enemy = enemy_scene.instantiate()
-	enemy.global_transform.origin = enemy_spawn.global_transform.origin
-	entities.add_child(enemy)
-	var patrol_points: Array[NodePath] = []
-	if enemy_spawn.has_node("PatrolPointA"):
-		patrol_points.append(enemy_spawn.get_node("PatrolPointA").get_path())
-	if enemy_spawn.has_node("PatrolPointB"):
-		patrol_points.append(enemy_spawn.get_node("PatrolPointB").get_path())
-	if patrol_points.size() > 0:
-		enemy.patrol_points = patrol_points
-
-
-func _attach_hud() -> void:
-	var hud = hud_scene.instantiate()
-	add_child(hud)
-	GameManager.register_hud(hud)
-
-
-func _on_checkpoint_body_entered(body: Node) -> void:
-	if body is CharacterBody3D and body == GameManager.player:
-		GameManager.set_checkpoint(checkpoint_marker.global_transform.origin)
-		GameManager.notify_objective("Checkpoint updated. Eliminate the enemy.")
+func _spawn_enemies() -> void:
+	for spawn in enemy_spawns.get_children():
+		if not (spawn is Marker3D):
+			continue
+		var enemy = enemy_scene.instantiate()
+		enemy.global_transform.origin = spawn.global_transform.origin
+		var patrol_points: Array[NodePath] = []
+		for child in spawn.get_children():
+			if child is Marker3D:
+				patrol_points.append(child.get_path())
+		if patrol_points.size() > 0:
+			enemy.patrol_points = patrol_points
+		entities.add_child(enemy)

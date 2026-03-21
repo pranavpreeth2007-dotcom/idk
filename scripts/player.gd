@@ -6,7 +6,9 @@ extends CharacterBody3D
 @export var acceleration := 8.0
 @export var mouse_sensitivity := 0.003
 @export var max_health := 100.0
+@export var attack_damage := 10.0
 @export var attack_cooldown := 0.6
+@export var config_path := "res://config/player_config.json"
 
 @onready var camera_pivot: Node3D = %CameraPivot
 @onready var spring_arm: SpringArm3D = %SpringArm3D
@@ -21,6 +23,7 @@ var _current_state := "Idle"
 
 func _ready() -> void:
 	gravity = ProjectSettings.get_setting("physics/3d/default_gravity") as float
+	_apply_config()
 	health = max_health
 	Input.set_mouse_mode(Input.MOUSE_MODE_CAPTURED)
 	if not Engine.is_editor_hint():
@@ -80,6 +83,11 @@ func apply_damage(amount: float) -> void:
 		GameManager.handle_player_death()
 
 
+func heal(amount: float) -> void:
+	health = min(max_health, health + amount)
+	GameManager.update_player_health(health, max_health)
+
+
 func reset_state_after_respawn() -> void:
 	velocity = Vector3.ZERO
 	health = max_health
@@ -111,3 +119,19 @@ func _update_animation(name: String) -> void:
 	_current_state = name
 	if animation_player:
 		animation_player.play(name)
+
+
+func _apply_config() -> void:
+	if not FileAccess.file_exists(config_path):
+		return
+	var json_text := FileAccess.get_file_as_string(config_path)
+	var data = JSON.parse_string(json_text)
+	if typeof(data) != TYPE_DICTIONARY:
+		return
+	move_speed = data.get("speed", move_speed)
+	var sprint_mult := data.get("sprint_multiplier", sprint_speed / move_speed if move_speed != 0 else 1.0)
+	sprint_speed = move_speed * sprint_mult
+	jump_velocity = data.get("jump_force", jump_velocity)
+	max_health = data.get("max_health", max_health)
+	attack_damage = data.get("attack_damage", attack_damage)
+	attack_cooldown = data.get("attack_cooldown", attack_cooldown)

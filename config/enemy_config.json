@@ -1,0 +1,9 @@
+{
+  "patrol_speed": 3.5,
+  "chase_speed": 6.0,
+  "detection_range": 14.0,
+  "attack_range": 2.0,
+  "damage": 15.0,
+  "attack_cooldown": 1.0,
+  "health": 80.0
+}

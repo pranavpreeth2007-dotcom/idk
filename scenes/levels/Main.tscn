@@ -1,0 +1,137 @@
+[gd_scene load_steps=12 format=3 uid="uid://main_level"]
+
+[ext_resource type="Script" path="res://scripts/main.gd" id="1_f4k0u"]
+[ext_resource type="PackedScene" path="res://scenes/player/Player.tscn" id="2_4ifx5"]
+[ext_resource type="PackedScene" path="res://scenes/enemy/Enemy.tscn" id="3_0l0qq"]
+[ext_resource type="PackedScene" path="res://scenes/ui/HUD.tscn" id="4_s36qo"]
+[ext_resource type="PackedScene" path="res://scenes/ui/PauseMenu.tscn" id="5_icp1a"]
+[ext_resource type="PackedScene" path="res://scenes/ui/DeathScreen.tscn" id="6_48jci"]
+[ext_resource type="Script" path="res://scripts/checkpoint.gd" id="7_8rjby"]
+[ext_resource type="Script" path="res://scripts/pickup.gd" id="8_8ytsq"]
+
+[sub_resource type="NavigationMesh" id="1"]
+vertices = PackedVector3Array(-20, 0, -20, 20, 0, -20, 20, 0, 20, -20, 0, 20)
+polygons = PackedInt32Array(0, 1, 2, -1, 0, 2, 3)
+agent_height = 1.8
+agent_radius = 0.6
+
+[sub_resource type="BoxShape3D" id="2"]
+size = Vector3(40, 1, 40)
+
+[sub_resource type="BoxShape3D" id="3"]
+size = Vector3(2, 2, 2)
+
+[sub_resource type="SphereShape3D" id="4"]
+radius = 1.0
+
+[node name="Level" type="Node3D"]
+script = ExtResource("1_f4k0u")
+
+[node name="NavigationRegion3D" type="NavigationRegion3D" parent="."]
+navigation_mesh = SubResource("1")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
+shadow_enabled = true
+rotation = Vector3(-0.6, 0.5, 0.0)
+
+[node name="Ground" type="CSGBox3D" parent="."]
+use_collision = true
+size = Vector3(40, 1, 40)
+position = Vector3(0, -0.5, 0)
+
+[node name="Cylinder1" type="CSGCylinder3D" parent="."]
+use_collision = true
+radius = 1.5
+height = 4.0
+position = Vector3(8, 2, -6)
+
+[node name="Cylinder2" type="CSGCylinder3D" parent="."]
+use_collision = true
+radius = 1.5
+height = 4.0
+position = Vector3(-10, 2, 10)
+
+[node name="PlayerSpawn" type="Marker3D" parent="."]
+unique_name_in_owner = true
+position = Vector3(-10, 1, -10)
+
+[node name="EnemySpawns" type="Node3D" parent="."]
+unique_name_in_owner = true
+
+[node name="Spawn1" type="Marker3D" parent="EnemySpawns"]
+position = Vector3(8, 1, 8)
+
+[node name="PatrolA1" type="Marker3D" parent="EnemySpawns/Spawn1"]
+position = Vector3(6, 1, 4)
+
+[node name="PatrolA2" type="Marker3D" parent="EnemySpawns/Spawn1"]
+position = Vector3(10, 1, 12)
+
+[node name="Spawn2" type="Marker3D" parent="EnemySpawns"]
+position = Vector3(-8, 1, 6)
+
+[node name="PatrolB1" type="Marker3D" parent="EnemySpawns/Spawn2"]
+position = Vector3(-6, 1, 2)
+
+[node name="PatrolB2" type="Marker3D" parent="EnemySpawns/Spawn2"]
+position = Vector3(-12, 1, 10)
+
+[node name="Spawn3" type="Marker3D" parent="EnemySpawns"]
+position = Vector3(12, 1, -8)
+
+[node name="PatrolC1" type="Marker3D" parent="EnemySpawns/Spawn3"]
+position = Vector3(14, 1, -4)
+
+[node name="PatrolC2" type="Marker3D" parent="EnemySpawns/Spawn3"]
+position = Vector3(10, 1, -12)
+
+[node name="CheckpointArea" type="Area3D" parent="."]
+script = ExtResource("7_8rjby")
+unique_name_in_owner = true
+position = Vector3(0, 1, 0)
+checkpoint_message = "Checkpoint updated. Push to the far pillars."
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="CheckpointArea"]
+shape = SubResource("3")
+
+[node name="Pickups" type="Node3D" parent="."]
+
+[node name="HealthPickup1" type="Area3D" parent="Pickups"]
+script = ExtResource("8_8ytsq")
+position = Vector3(-6, 0.5, 8)
+pickup_type = "health"
+amount = 35.0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Pickups/HealthPickup1"]
+shape = SubResource("4")
+
+[node name="HealthPickup2" type="Area3D" parent="Pickups"]
+script = ExtResource("8_8ytsq")
+position = Vector3(12, 0.5, -2)
+pickup_type = "health"
+amount = 25.0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Pickups/HealthPickup2"]
+shape = SubResource("4")
+
+[node name="ObjectivePickup" type="Area3D" parent="Pickups"]
+script = ExtResource("8_8ytsq")
+position = Vector3(0, 0.5, -12)
+pickup_type = "objective"
+objective_text = "Objective complete: Artifact acquired. Clear the remaining enemies."
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Pickups/ObjectivePickup"]
+shape = SubResource("4")
+
+[node name="Entities" type="Node3D" parent="."]
+unique_name_in_owner = true
+
+[node name="HUD" parent="." instance=ExtResource("4_s36qo")]
+
+[node name="PauseMenu" parent="." instance=ExtResource("5_icp1a")]
+unique_name_in_owner = true
+
+[node name="DeathScreen" parent="." instance=ExtResource("6_48jci")]
+unique_name_in_owner = true

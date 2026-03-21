@@ -19,22 +19,28 @@ Godot 4 is chosen because it is free, open-source, lightweight, and Git-friendly
    cd idk
    ```
 3. Open `project.godot` in Godot (Project Manager → Import → select this folder).
-4. Press **Play** to run the main scene. The player can move (WASD), sprint (Shift), jump (Space), attack (Left Mouse / F), interact (E), and pause (Esc).
+4. Press **Play** to open the Main Menu, then start the level. The player can move (WASD), sprint (Shift), jump (Space), attack (Left Mouse / F), interact (E), and pause (Esc).
 
 ## Project Structure
-- `project.godot` — Godot project configuration (autoloads, input map, main scene).
+- `project.godot` — Godot project configuration (autoloads, input map, main scene points to MainMenu).
 - `.gitignore` — Ignores Godot-generated imports and temp files.
 - `scenes/`
   - `player/Player.tscn` — Player scene with CharacterBody3D, camera rig, and animation player.
   - `enemy/Enemy.tscn` — Enemy scene with NavigationAgent3D and combat logic.
-  - `main/Main.tscn` — Playable test level with navigation, spawn markers, checkpoint trigger, lighting, and environment.
+  - `levels/Main.tscn` — Playable level with navigation, multiple enemy spawns, checkpoint trigger, pickups, lighting, and environment.
   - `ui/HUD.tscn` — CanvasLayer HUD with health bar and objective text.
+  - `ui/MainMenu.tscn` — Main menu with Play/Settings/Quit.
+  - `ui/PauseMenu.tscn` — Pause overlay with Resume/Quit to Menu.
+  - `ui/DeathScreen.tscn` — Respawn overlay on player death.
 - `scripts/`
   - `game_manager.gd` — Autoloaded global state (health, objectives, checkpoint, respawn).
   - `main.gd` — Level bootstrapper (spawns player/enemy, wires checkpoint, sets objective).
   - `player.gd` — Player controller script.
   - `enemy.gd` — Enemy AI script.
   - `hud.gd` — HUD logic.
+  - `main_menu.gd`, `pause_menu.gd`, `death_screen.gd` — UI flows.
+  - `checkpoint.gd`, `pickup.gd` — Checkpoint and collectible logic.
+- `config/player_config.json`, `config/enemy_config.json` — Tunable gameplay values.
 
 ## Gameplay Loop (vertical slice)
 1. Spawn in the test arena.
