@@ -31,7 +31,7 @@ Godot 4 is chosen because it is free, open-source, lightweight, and Git-friendly
   - `ui/HUD.tscn` — CanvasLayer HUD with health bar and objective text.
   - `ui/MainMenu.tscn` — Main menu with Play/Settings/Quit.
   - `ui/PauseMenu.tscn` — Pause overlay with Resume/Quit to Menu.
-  - `ui/DeathScreen.tscn` — Respawn overlay on player death.
+  - `ui/DeathScreen.tscn` — Dark overlay with “You Died” label and Respawn button.
 - `scripts/`
   - `game_manager.gd` — Autoloaded global state (health, objectives, checkpoint, respawn).
   - `main.gd` — Level bootstrapper (spawns player/enemy, wires checkpoint, sets objective).
