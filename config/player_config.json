@@ -1,0 +1,8 @@
+{
+  "speed": 6.5,
+  "sprint_multiplier": 1.7,
+  "jump_force": 6.8,
+  "max_health": 120.0,
+  "attack_damage": 18.0,
+  "attack_cooldown": 0.5
+}

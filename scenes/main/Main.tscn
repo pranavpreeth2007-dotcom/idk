@@ -1,0 +1,66 @@
+[gd_scene load_steps=8 format=3 uid="uid://main_scene"]
+
+[ext_resource type="Script" path="res://scripts/main.gd" id="1_4c7pl"]
+[ext_resource type="PackedScene" path="res://scenes/player/Player.tscn" id="2_mo1ee"]
+[ext_resource type="PackedScene" path="res://scenes/enemy/Enemy.tscn" id="3_2qyu2"]
+[ext_resource type="PackedScene" path="res://scenes/ui/HUD.tscn" id="4_4ru1v"]
+
+[sub_resource type="NavigationMesh" id="1"]
+vertices = PackedVector3Array(-14, 0, -14, 14, 0, -14, 14, 0, 14, -14, 0, 14)
+polygons = PackedInt32Array(0, 1, 2, -1, 0, 2, 3)
+agent_height = 1.8
+agent_radius = 0.6
+
+[sub_resource type="BoxShape3D" id="2"]
+size = Vector3(28, 1, 28)
+
+[sub_resource type="BoxMesh" id="3"]
+size = Vector3(28, 1, 28)
+
+[sub_resource type="BoxShape3D" id="4"]
+size = Vector3(2, 2, 2)
+
+[node name="Main" type="Node3D"]
+script = ExtResource("1_4c7pl")
+
+[node name="NavigationRegion3D" type="NavigationRegion3D" parent="."]
+navigation_mesh = SubResource("1")
+
+[node name="Environment" type="WorldEnvironment" parent="."]
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
+shadow_enabled = true
+rotation = Vector3(-0.6, 0.5, 0.0)
+
+[node name="Ground" type="CSGBox3D" parent="."]
+use_collision = true
+size = Vector3(28, 1, 28)
+position = Vector3(0, -0.5, 0)
+
+[node name="PlayerSpawn" type="Marker3D" parent="."]
+unique_name_in_owner = true
+position = Vector3(-6, 1, -6)
+
+[node name="EnemySpawn" type="Marker3D" parent="."]
+unique_name_in_owner = true
+position = Vector3(6, 1, 6)
+
+[node name="PatrolPointA" type="Marker3D" parent="EnemySpawn"]
+position = Vector3(4, 0, -2)
+
+[node name="PatrolPointB" type="Marker3D" parent="EnemySpawn"]
+position = Vector3(-4, 0, 2)
+
+[node name="CheckpointArea" type="Area3D" parent="."]
+unique_name_in_owner = true
+position = Vector3(0, 1, 0)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="CheckpointArea"]
+shape = SubResource("4")
+
+[node name="CheckpointMarker" type="Marker3D" parent="."]
+unique_name_in_owner = true
+position = Vector3(0, 1, 0)
+
+[node name="Entities" type="Node3D" parent="."]
+unique_name_in_owner = true
