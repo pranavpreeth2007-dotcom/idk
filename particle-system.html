@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interactive Particle System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            overflow: hidden;
+            background: #000;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        canvas {
+            display: block;
+            position: fixed;
+            top: 0;
+            left: 0;
+        }
+
+        .controls {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            color: white;
+            z-index: 100;
+            background: rgba(0, 0, 0, 0.7);
+            padding: 20px;
+            border-radius: 10px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        h1 {
+            font-size: 24px;
+            margin-bottom: 15px;
+            background: linear-gradient(45deg, #ff6b6b, #4ecdc4, #45b7d1);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .control-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-size: 14px;
+            color: #aaa;
+        }
+
+        input[type="range"] {
+            width: 200px;
+            cursor: pointer;
+        }
+
+        .info {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            color: white;
+            background: rgba(0, 0, 0, 0.7);
+            padding: 15px;
+            border-radius: 10px;
+            font-size: 14px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        button {
+            background: linear-gradient(45deg, #ff6b6b, #4ecdc4);
+            border: none;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            margin-top: 10px;
+            transition: transform 0.2s;
+        }
+
+        button:hover {
+            transform: scale(1.05);
+        }
+    </style>
+</head>
+<body>
+    <canvas id="canvas"></canvas>
+    
+    <div class="controls">
+        <h1>🌟 Particle System</h1>
+        <div class="control-group">
+            <label>Particle Count: <span id="countValue">1000</span></label>
+            <input type="range" id="particleCount" min="100" max="5000" value="1000" step="100">
+        </div>
+        <div class="control-group">
+            <label>Gravity: <span id="gravityValue">0.5</span></label>
+            <input type="range" id="gravity" min="0" max="2" value="0.5" step="0.1">
+        </div>
+        <div class="control-group">
+            <label>Mouse Force: <span id="forceValue">50</span></label>
+            <input type="range" id="mouseForce" min="10" max="200" value="50" step="10">
+        </div>
+        <button id="explodeBtn">💥 Explode!</button>
+    </div>
+
+    <div class="info">
+        <div>FPS: <span id="fps">0</span></div>
+        <div>Particles: <span id="particleCountInfo">0</span></div>
+        <div style="margin-top: 10px; color: #aaa;">Move mouse to interact<br>Click to attract particles</div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+
+        let width = canvas.width = window.innerWidth;
+        let height = canvas.height = window.innerHeight;
+
+        // Configuration
+        let config = {
+            particleCount: 1000,
+            gravity: 0.5,
+            mouseForce: 50,
+            friction: 0.99,
+            bounce: 0.8
+        };
+
+        // Mouse state
+        let mouse = {
+            x: width / 2,
+            y: height / 2,
+            isPressed: false
+        };
+
+        // Particles array
+        let particles = [];
+
+        // Color palettes
+        const palettes = [
+            ['#ff6b6b', '#4ecdc4', '#45b7d1', '#feca57', '#ff9ff3'],
+            ['#00d2d3', '#54a0ff', '#5f27cd', '#ff9ff3', '#feca57'],
+            ['#ff6b6b', '#ee5a24', '#f7b731', '#0fb9b1', '#45aaf2'],
+            ['#fd79a8', '#6c5ce7', '#00cec9', '#fab1a0', '#74b9ff']
+        ];
+
+        let currentPalette = palettes[0];
+
+        // Particle class
+        class Particle {
+            constructor(x, y) {
+                this.x = x || Math.random() * width;
+                this.y = y || Math.random() * height;
+                this.vx = (Math.random() - 0.5) * 10;
+                this.vy = (Math.random() - 0.5) * 10;
+                this.radius = Math.random() * 3 + 1;
+                this.color = currentPalette[Math.floor(Math.random() * currentPalette.length)];
+                this.mass = this.radius;
+                this.trail = [];
+                this.maxTrailLength = 5;
+            }
+
+            update() {
+                // Store trail position
+                this.trail.push({ x: this.x, y: this.y });
+                if (this.trail.length > this.maxTrailLength) {
+                    this.trail.shift();
+                }
+
+                // Apply gravity
+                this.vy += config.gravity;
+
+                // Mouse interaction
+                let dx = mouse.x - this.x;
+                let dy = mouse.y - this.y;
+                let distance = Math.sqrt(dx * dx + dy * dy);
+                
+                if (distance > 0) {
+                    let force = config.mouseForce / (distance * 0.1 + 1);
+                    if (mouse.isPressed) {
+                        // Attract when clicked
+                        this.vx += (dx / distance) * force * 2;
+                        this.vy += (dy / distance) * force * 2;
+                    } else {
+                        // Repel normally
+                        this.vx -= (dx / distance) * force;
+                        this.vy -= (dy / distance) * force;
+                    }
+                }
+
+                // Apply velocity
+                this.vx *= config.friction;
+                this.vy *= config.friction;
+                this.x += this.vx;
+                this.y += this.vy;
+
+                // Boundary collision
+                if (this.x - this.radius < 0) {
+                    this.x = this.radius;
+                    this.vx *= -config.bounce;
+                }
+                if (this.x + this.radius > width) {
+                    this.x = width - this.radius;
+                    this.vx *= -config.bounce;
+                }
+                if (this.y - this.radius < 0) {
+                    this.y = this.radius;
+                    this.vy *= -config.bounce;
+                }
+                if (this.y + this.radius > height) {
+                    this.y = height - this.radius;
+                    this.vy *= -config.bounce;
+                }
+            }
+
+            draw() {
+                // Draw trail
+                for (let i = 0; i < this.trail.length; i++) {
+                    let alpha = i / this.trail.length * 0.5;
+                    let size = this.radius * (i / this.trail.length);
+                    ctx.beginPath();
+                    ctx.arc(this.trail[i].x, this.trail[i].y, size, 0, Math.PI * 2);
+                    ctx.fillStyle = this.color.replace(')', `, ${alpha})`).replace('rgb', 'rgba');
+                    ctx.fill();
+                }
+
+                // Draw particle
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+                ctx.fillStyle = this.color;
+                ctx.shadowBlur = 15;
+                ctx.shadowColor = this.color;
+                ctx.fill();
+                ctx.shadowBlur = 0;
+            }
+
+            explode() {
+                let angle = Math.random() * Math.PI * 2;
+                let speed = Math.random() * 20 + 10;
+                this.vx = Math.cos(angle) * speed;
+                this.vy = Math.sin(angle) * speed;
+            }
+        }
+
+        // Initialize particles
+        function initParticles() {
+            particles = [];
+            for (let i = 0; i < config.particleCount; i++) {
+                particles.push(new Particle());
+            }
+            updateParticleCountInfo();
+        }
+
+        // Update particle count info
+        function updateParticleCountInfo() {
+            document.getElementById('particleCountInfo').textContent = particles.length;
+        }
+
+        // Animation loop
+        let lastTime = performance.now();
+        let frameCount = 0;
+        let fps = 0;
+
+        function animate() {
+            // Clear canvas with fade effect
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.1)';
+            ctx.fillRect(0, 0, width, height);
+
+            // Update and draw particles
+            particles.forEach(particle => {
+                particle.update();
+                particle.draw();
+            });
+
+            // Draw mouse indicator
+            ctx.beginPath();
+            ctx.arc(mouse.x, mouse.y, 10, 0, Math.PI * 2);
+            ctx.strokeStyle = mouse.isPressed ? '#ff6b6b' : '#4ecdc4';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+
+            // Calculate FPS
+            frameCount++;
+            let currentTime = performance.now();
+            if (currentTime - lastTime >= 1000) {
+                fps = frameCount;
+                frameCount = 0;
+                lastTime = currentTime;
+                document.getElementById('fps').textContent = fps;
+            }
+
+            requestAnimationFrame(animate);
+        }
+
+        // Event listeners
+        window.addEventListener('resize', () => {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+        });
+
+        canvas.addEventListener('mousemove', (e) => {
+            mouse.x = e.clientX;
+            mouse.y = e.clientY;
+        });
+
+        canvas.addEventListener('mousedown', () => {
+            mouse.isPressed = true;
+        });
+
+        canvas.addEventListener('mouseup', () => {
+            mouse.isPressed = false;
+        });
+
+        canvas.addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            mouse.x = e.touches[0].clientX;
+            mouse.y = e.touches[0].clientY;
+            mouse.isPressed = true;
+        });
+
+        canvas.addEventListener('touchend', (e) => {
+            e.preventDefault();
+            mouse.isPressed = false;
+        });
+
+        canvas.addEventListener('touchmove', (e) => {
+            e.preventDefault();
+            mouse.x = e.touches[0].clientX;
+            mouse.y = e.touches[0].clientY;
+        });
+
+        // Control listeners
+        document.getElementById('particleCount').addEventListener('input', (e) => {
+            config.particleCount = parseInt(e.target.value);
+            document.getElementById('countValue').textContent = config.particleCount;
+            
+            // Adjust particle array
+            while (particles.length < config.particleCount) {
+                particles.push(new Particle());
+            }
+            while (particles.length > config.particleCount) {
+                particles.pop();
+            }
+            updateParticleCountInfo();
+        });
+
+        document.getElementById('gravity').addEventListener('input', (e) => {
+            config.gravity = parseFloat(e.target.value);
+            document.getElementById('gravityValue').textContent = config.gravity;
+        });
+
+        document.getElementById('mouseForce').addEventListener('input', (e) => {
+            config.mouseForce = parseInt(e.target.value);
+            document.getElementById('forceValue').textContent = config.mouseForce;
+        });
+
+        document.getElementById('explodeBtn').addEventListener('click', () => {
+            particles.forEach(particle => particle.explode());
+            
+            // Change palette on explode
+            currentPalette = palettes[Math.floor(Math.random() * palettes.length)];
+            particles.forEach(particle => {
+                particle.color = currentPalette[Math.floor(Math.random() * currentPalette.length)];
+            });
+        });
+
+        // Initialize and start
+        initParticles();
+        animate();
+
+        // Add some initial excitement
+        setTimeout(() => {
+            particles.forEach((particle, index) => {
+                if (index % 10 === 0) {
+                    particle.explode();
+                }
+            });
+        }, 1000);
+    </script>
+</body>
+</html>
