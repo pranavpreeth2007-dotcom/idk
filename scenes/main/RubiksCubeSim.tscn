@@ -1,0 +1,86 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/rubiks_cube_sim.gd" id="1_1"]
+
+[sub_resource type="Environment" id="Environment_1"]
+background_mode = 2
+background_color = Color(0.05, 0.06, 0.08, 1)
+ambient_light_source = 3
+ambient_light_color = Color(1, 1, 1, 1)
+ambient_light_energy = 1.2
+
+[node name="RubiksCubeSim" type="Node3D"]
+script = ExtResource("1_1")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_1")
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
+position = Vector3(0, 4, 0)
+rotation = Vector3(-0.9, 0.6, 0)
+light_energy = 2.5
+
+[node name="CubeRoot" type="Node3D" parent="."]
+
+[node name="CameraPivot" type="Node3D" parent="."]
+
+[node name="Camera3D" type="Camera3D" parent="CameraPivot"]
+position = Vector3(0, 0, 9)
+
+[node name="UI" type="CanvasLayer" parent="."]
+
+[node name="Margin" type="MarginContainer" parent="UI"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 12.0
+offset_top = 12.0
+offset_right = -12.0
+offset_bottom = -12.0
+
+[node name="VBox" type="VBoxContainer" parent="UI/Margin"]
+
+[node name="Status" type="Label" parent="UI/Margin/VBox"]
+text = "Ready"
+
+[node name="HBox" type="HBoxContainer" parent="UI/Margin/VBox"]
+
+[node name="MoveInput" type="LineEdit" parent="UI/Margin/VBox/HBox"]
+placeholder_text = "Enter move (R, U', F2...)"
+size_flags_horizontal = 3
+
+[node name="Apply" type="Button" parent="UI/Margin/VBox/HBox"]
+text = "Apply"
+
+[node name="Buttons" type="HBoxContainer" parent="UI/Margin/VBox"]
+
+[node name="Scramble" type="Button" parent="UI/Margin/VBox/Buttons"]
+text = "Scramble"
+
+[node name="Solve" type="Button" parent="UI/Margin/VBox/Buttons"]
+text = "Solve"
+
+[node name="Moves" type="HBoxContainer" parent="UI/Margin/VBox"]
+
+[node name="R" type="Button" parent="UI/Margin/VBox/Moves"]
+text = "R"
+[node name="U" type="Button" parent="UI/Margin/VBox/Moves"]
+text = "U"
+[node name="F" type="Button" parent="UI/Margin/VBox/Moves"]
+text = "F"
+[node name="Rp" type="Button" parent="UI/Margin/VBox/Moves"]
+text = "R'"
+[node name="Up" type="Button" parent="UI/Margin/VBox/Moves"]
+text = "U'"
+[node name="Fp" type="Button" parent="UI/Margin/VBox/Moves"]
+text = "F'"
+
+[connection signal="pressed" from="UI/Margin/VBox/HBox/Apply" to="." method="_on_apply_pressed"]
+[connection signal="pressed" from="UI/Margin/VBox/Buttons/Scramble" to="." method="_on_scramble_pressed"]
+[connection signal="pressed" from="UI/Margin/VBox/Buttons/Solve" to="." method="_on_solve_pressed"]
+[connection signal="pressed" from="UI/Margin/VBox/Moves/R" to="." method="_on_preset_move_pressed" binds= ["R"]]
+[connection signal="pressed" from="UI/Margin/VBox/Moves/U" to="." method="_on_preset_move_pressed" binds= ["U"]]
+[connection signal="pressed" from="UI/Margin/VBox/Moves/F" to="." method="_on_preset_move_pressed" binds= ["F"]]
+[connection signal="pressed" from="UI/Margin/VBox/Moves/Rp" to="." method="_on_preset_move_pressed" binds= ["R'"]]
+[connection signal="pressed" from="UI/Margin/VBox/Moves/Up" to="." method="_on_preset_move_pressed" binds= ["U'"]]
+[connection signal="pressed" from="UI/Margin/VBox/Moves/Fp" to="." method="_on_preset_move_pressed" binds= ["F'"]]
