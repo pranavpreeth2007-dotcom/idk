@@ -8,7 +8,7 @@ config_version=5
 
 [application]
 config/name="IDK 3D Adventure"
-run/main_scene="res://scenes/ui/MainMenu.tscn"
+run/main_scene="res://scenes/main/RubiksCubeSim.tscn"
 config/icon="res://icon.svg"
 
 [autoload]
